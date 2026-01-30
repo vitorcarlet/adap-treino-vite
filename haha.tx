@@ -1,0 +1,89 @@
+📱 Adap Treino: Arquitetura & Funcionalidades
+
+O Adap Treino é uma Progressive Web Application (PWA) mobile-first focada em alta performance para treinadores. Esta nova versão utiliza uma separação clara entre o cliente (Vite) e o servidor (Node.js), garantindo uma interface extremamente rápida e uma capacidade offline robusta.
+🛠 Tech Stack (Nova Geração)
+
+A stack foi modernizada para focar em DX (Developer Experience) e Utility-first CSS.
+Categoria	Tecnologia	Propósito
+Frontend Tooling	Vite	Build tool ultra-rápido para uma SPA reativa.
+Interface	React + Tailwind CSS	Estilização via classes utilitárias para performance máxima.
+BASE UI
+Backend	Node.js (Fastify/Express)	API REST robusta e escalável.
+Database/ORM	PostgreSQL + Prisma	Modelagem de dados e persistência.
+State Management	TanStack Query v5	Sincronização de estado do servidor e cache.
+PWA & Offline	Vite PWA Plugin	Service Wo`rkers para cache de assets e modo offline.
+Auth	JWT / Lucia Auth	Autenticação moderna baseada em tokens.
+Charts/Reports	Recharts & Lucide	Visualização de dados e ícones modernos.
+🏗 Arquitetura do Sistema
+
+Diferente da estrutura anterior, agora operamos em um modelo Client-Server desacoplado, facilitando o deploy independente e a escalabilidade.
+1. Estrutura de Pastas (Monorepo ou Separada)
+
+    apps/web (Vite):
+
+        src/components/ui: Componentes crus do shadcn/ui.
+
+        src/hooks: Lógica de consumo da API com TanStack Query.
+
+        src/pages: Rotas gerenciadas pelo React Router v7.
+
+        public/sw.js: Service worker para estratégias de cache.
+
+    apps/server (Node.js):
+
+        src/routes: Endpoints da API.
+
+        src/services: Lógica de negócio e integração com banco.
+
+        prisma/: Schema e migrações.
+
+2. Navegação e UI
+
+A interface abandona o peso do MUI em favor da leveza do Tailwind.
+
+    Bottom Navigation: Fixa no rodapé para ergonomia mobile.
+
+    Sheets (Drawers): O shadcn/ui fornece gavetas nativas para inputs rápidos no campo.
+
+    Dark Mode: Suporte nativo via Tailwind dark: classes.
+
+🧩 Módulos Principais
+1. Engine de Treino Dinâmica
+    
+O coração do app. Em vez de formulários estáticos, o sistema renderiza campos baseados em JSON.
+
+    Modelos de Treino: Criados com zod para validação tanto no front quanto no back.
+
+    Cronômetro Web: Implementado com requestAnimationFrame para precisão, integrado ao estado global.
+
+    Feedback Visual: Uso de Sonner para notificações de Recordes Pessoais (PRs) batidos em tempo real.
+
+2. Gestão de Atletas e Documentos
+
+    Uploads: Integração direta com o backend Node.js que faz o proxy para o Supabase Storage.
+
+    Visualização: Listas otimizadas com Virtual Scrolling para gerenciar centenas de atletas sem perda de performance.
+
+3. Analytics & Performance
+
+    Relatórios: Gerados no frontend com Recharts, utilizando dados agregados vindos do Node.js.
+
+    Exportação: Uso do jsPDF no lado do cliente para gerar relatórios de progresso instantâneos, mesmo offline.
+
+📡 Estratégia Offline (Vite PWA)
+
+A transição para o vite-plugin-pwa permite um controle mais fino:
+
+    Prompt de Atualização: Notifica o treinador quando uma nova versão do app está disponível.
+
+    Cache Estratégico: * Cache First para fontes e ícones (Lucide).
+
+        Stale-While-Revalidate para dados de treinos anteriores.
+
+        Network Only (com fallback offline) para novos registros de treino.
+
+🚀 Próximos Passos
+
+A mudança para Vite + Tailwind + shadcn reduz o bundle size em quase 60% comparado ao Next.js/MUI, tornando o app ideal para conexões 4G/5G instáveis em campos de treinamento.
+
+Gostaria que eu detalhasse a configuração inicial do vite-plugin-pwa ou prefere ver como estruturar o schema do Prisma para esses modelos de treino dinâmicos?

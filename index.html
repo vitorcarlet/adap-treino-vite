@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>adap-treino-vite</title>
+    <script>
+      (function() {
+        const storageKey = "darkMode";
+        const className = "dark";
+        const element = document.documentElement;
+
+        function getThemePreference() {
+          const persisted = localStorage.getItem(storageKey);
+          if (persisted) {
+            return JSON.parse(persisted);
+          }
+          // Se não houver preferência salva, verifica o sistema
+          return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        const isDark = getThemePreference();
+        
+        if (isDark) {
+          element.classList.add(className);
+        } else {
+          element.classList.remove(className);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
