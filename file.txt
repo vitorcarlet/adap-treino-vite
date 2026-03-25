@@ -1,0 +1,10 @@
+
+modal com o editar documento nao tem scroll
+nas metas, a unidade esta um campo de texto normal ao inves de select
+nao consigo nem criar meta, requeest da falha {"title":"teste","targetValue":244,"unit":"kg"}
+/athlete/id volta pra goasl que volta pra id (loop infinito)
+
+
+use variaveis css integradas oa tailwind para garanti consistência visul e facilitar temas customizados pra nao precisar ousar o prefixo dark 
+diretamente em todas as classes dos componentes
+

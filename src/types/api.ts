@@ -12,6 +12,8 @@ export interface User {
   email: string
   name: string
   image: string | null
+  /** Ex.: `admin` — exposto pela sessão Better Auth quando configurado no backend */
+  role?: string
 }
 
 export interface LoginRequest {
@@ -41,6 +43,19 @@ export interface AthleteSport {
   isMain: boolean
 }
 
+export interface AthleteAttachment {
+  id: number
+  documentId: number
+  filePath: string
+  fileType: string
+  fileSize: number
+  fileName: string
+  createdAt: string
+}
+
+/** @deprecated Use AthleteAttachment instead */
+export type AthleteDocument = AthleteAttachment
+
 export interface Athlete {
   id: number
   name: string
@@ -53,16 +68,23 @@ export interface Athlete {
   createdAt: string
   age: number | null
   sports: AthleteSport[]
+  attachments?: AthleteAttachment[]
+  /** @deprecated Use attachments instead */
+  documents?: AthleteAttachment[]
+  /** @deprecated Use attachments instead */
+  pendingDocuments?: AthleteAttachment[]
 }
 
 export interface CreateAthleteRequest {
   name: string
   photo?: string | null
+  age?: number
   birthDate?: string
   gender?: Gender
   height?: number
   weight?: number
   notes?: string
+  sportIds?: number[]
 }
 
 export type UpdateAthleteRequest = Partial<CreateAthleteRequest>
@@ -80,71 +102,178 @@ export interface CreateSportRequest {
   name: string
 }
 
+export type UpdateSportRequest = Partial<CreateSportRequest>
+
 // ============================================
 // GOAL TYPES
 // ============================================
 
 export type GoalStatus = 'active' | 'completed' | 'expired'
 
+export type GoalUnit = 'kg' | 'km' | 'm' | 'min' | 'rep' | 'un'
+
 export interface Goal {
   id: number
   athleteId: number
   title: string
-  description: string | null
+  description?: string | null
+  strategyNotes?: string | null
+  startValue: number | null
+  currentValue: number | null
   targetValue: number
-  currentValue: number
-  unit: string
-  deadline: string | null
+  unit: GoalUnit | string
+  deadline?: string | null
+  targetDate: string | null
+  startDate?: string | null
   status: GoalStatus
-  metadata: Record<string, unknown>
-  createdAt: string
+  metadata?: Record<string, unknown> | null
+  progressPercentage: number
+  lastUpdate: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface GoalHistoryEntry {
+  id: number
+  value: number
+  notes?: string | null
+  date: string
+}
+
+export interface GoalDetail extends Goal {
+  history: GoalHistoryEntry[]
+}
+
+export interface GoalTimelineEntry {
+  id: number
+  title: string
+  status: GoalStatus
+  date: string
+}
+
+export interface PersonalRecordSummary {
+  id: number
+  title: string
+  value: number
+  unit: GoalUnit | string
+  dateAchieved: string
+  notes?: string | null
+}
+
+export interface GoalsDashboardResponse {
+  athlete: Pick<Athlete, 'id' | 'name'>
+  activeGoals: Goal[]
+  history: GoalTimelineEntry[]
+  personalRecords: PersonalRecordSummary[]
 }
 
 export interface CreateGoalRequest {
   title: string
-  description?: string
+  startValue: number
   targetValue: number
-  currentValue?: number
-  unit: string
-  deadline?: string
-  metadata?: Record<string, unknown>
+  unit: GoalUnit | string
+  targetDate: string
+  notes?: string
 }
 
 export type UpdateGoalRequest = Partial<CreateGoalRequest>
 
 export interface AddGoalProgressRequest {
-  value: number
+  currentValue: number
   date?: string
   notes?: string
-  updateCurrentValue?: boolean
+}
+
+/** PATCH .../progress/:historyId — pelo menos um campo */
+export interface UpdateGoalProgressHistoryRequest {
+  date?: string
+  dateRecorded?: string
+  notes?: string | null
+}
+
+/** Resposta do PATCH de registro de progresso (goalHistory) */
+export interface GoalProgressHistoryRecord {
+  id: number
+  goalId?: number
+  currentValue: number
+  /** Espelha dateRecorded conforme API */
+  date: string
+  dateRecorded?: string
+  notes?: string | null
 }
 
 export interface UpdateGoalStatusRequest {
   status: GoalStatus
 }
 
+export interface CreatePersonalRecordRequest {
+  title: string
+  value: number
+  unit: GoalUnit | string
+  dateAchieved: string
+  notes?: string
+}
+
+export type UpdatePersonalRecordRequest = Partial<CreatePersonalRecordRequest>
+
 // ============================================
 // TRAINING MODEL TYPES
 // ============================================
 
-export type FieldType = 'text' | 'number' | 'date' | 'boolean' | 'choice'
+export type TrainingModelFormType = 'general' | 'athlete'
+
+export type TrainingModelFieldType =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'boolean'
+  | 'choice'
+  | 'multiple-choice'
+  | 'group'
+  | 'expandable-boolean'
+
+export type FieldType = TrainingModelFieldType
+
+export interface TrainingModelFieldOption {
+  id: string
+  label: string
+}
+
+export interface TrainingModelFieldConfig {
+  isRequired?: boolean
+  formType?: TrainingModelFormType
+  min?: number
+  max?: number
+  options?: TrainingModelFieldOption[]
+  [key: string]: unknown
+}
 
 export interface TrainingModelField {
   id: string
   key: string
   label: string
-  fieldType: FieldType
+  fieldType: TrainingModelFieldType
   unit: string | null
   sortOrder: number
   isRequired: boolean
+  formType: TrainingModelFormType
+  parentId: string | null
+  config?: TrainingModelFieldConfig | null
 }
 
-export interface TrainingModel {
+export interface TrainingModelSummary {
   id: number
   name: string
   description: string | null
   sportId: number
   sport: Sport
+  fields?: TrainingModelField[]
+  _count?: {
+    fields: number
+  }
+}
+
+export interface TrainingModel extends TrainingModelSummary {
   fields: TrainingModelField[]
 }
 
@@ -155,6 +284,88 @@ export interface CreateTrainingModelRequest {
 }
 
 export type UpdateTrainingModelRequest = Partial<CreateTrainingModelRequest>
+
+/** Body do POST /api/training-models/:modelId/fields — o id do modelo vem na URL, não no JSON */
+export interface CreateTrainingModelFieldBody {
+  key: string
+  label: string
+  fieldType: TrainingModelFieldType
+  unit?: string
+  sortOrder: number
+  isRequired: boolean
+  formType: TrainingModelFormType
+  parentId?: number | null
+  config?: Omit<TrainingModelFieldConfig, 'isRequired' | 'formType'>
+}
+
+/** @deprecated Preferir {@link CreateTrainingModelFieldBody} + id na URL */
+export interface CreateTrainingModelFieldRequest extends CreateTrainingModelFieldBody {
+  trainingModelId: number
+}
+
+export interface UpdateTrainingModelFieldRequest {
+  label?: string
+  fieldType?: TrainingModelFieldType
+  unit?: string
+  sortOrder?: number
+  isRequired?: boolean
+  formType?: TrainingModelFormType
+  config?: Omit<TrainingModelFieldConfig, 'isRequired' | 'formType'>
+}
+
+export interface ReorderTrainingModelFieldRequest {
+  id: number
+  sortOrder: number
+}
+
+// ============================================
+// ADMIN REPORTS (GET /api/admin/reports/*)
+// ============================================
+
+export type AdminReportResource = 'trainings' | 'goals' | 'personal-records'
+
+export interface AdminReportMeta {
+  generatedAt: string
+  from: string
+  to: string
+}
+
+export interface AdminTrainingReportParticipant {
+  id: number
+  name: string
+}
+
+export interface AdminTrainingReportRow {
+  id: number
+  date: string
+  sportName: string
+  modelName: string
+  participants: AdminTrainingReportParticipant[]
+  duration: number
+  status: string
+}
+
+export interface AdminTrainingsReportJson extends AdminReportMeta {
+  data: AdminTrainingReportRow[]
+}
+
+export interface AdminGoalsReportJson extends AdminReportMeta {
+  athleteIdFilter: number | null
+  data: unknown[]
+}
+
+export interface AdminPersonalRecordsReportJson extends AdminReportMeta {
+  data: unknown[]
+}
+
+export interface AdminReportQueryParams {
+  from?: string
+  to?: string
+  /** Padrão `json` na API quando omitido */
+  format?: 'json' | 'csv' | 'pdf'
+  /** Apenas relatório de metas */
+  athleteId?: number
+}
 
 // ============================================
 // ATHLETE GROUP TYPES
@@ -192,24 +403,31 @@ export type TrainingStatus = 'draft' | 'active' | 'completed'
 
 export interface Training {
   id: number
-  athleteId: number
-  modelId: number
+  name?: string | null
+  modelName: number
+  participants: {
+    id: number
+    name: string
+    photo?: string
+  }[]
+  data: Record<string, unknown>
   date: string
   status: TrainingStatus
-  exercises: Record<string, unknown>[] // TODO: Tipar baseado no TrainingModelField
-  createdAt: string
-  updatedAt: string
+  duration: number
 }
 
 export interface CreateTrainingRequest {
-  athleteId: number
+  athleteIds: number[]
   modelId: number
   date?: string
   status?: TrainingStatus
   exercises?: Record<string, unknown>[]
 }
 
-export type UpdateTrainingRequest = Partial<CreateTrainingRequest>
+export type UpdateTrainingRequest = Partial<CreateTrainingRequest> & {
+  /** Corpo JSON do treino (valores preenchidos, snapshot, tempos, etc.) */
+  data?: Record<string, unknown>
+}
 
 // ============================================
 // API RESPONSE WRAPPERS

@@ -17,13 +17,17 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
+        id: '/',
         name: 'Adap Treino',
         short_name: 'APT',
-        description: 'Progressive Web App para gestão de treinos esportivos',
-        theme_color: '#FFFFFF',
-        background_color: '#FFFFFF',
+        description: 'Gestão de treinos esportivos — use no navegador ou instale como app.',
+        lang: 'pt-BR',
+        dir: 'ltr',
+        theme_color: '#2563eb',
+        background_color: '#ffffff',
         display: 'standalone',
-        orientation: 'portrait',
+        display_override: ['standalone', 'browser'],
+        orientation: 'any',
         start_url: '/',
         scope: '/',
         icons: [
@@ -31,14 +35,27 @@ export default defineConfig({
             src: '/icons/android-chrome-192x192.png',
             sizes: '192x192',
             type: 'image/png',
-            purpose: 'maskable'
+            purpose: 'any',
+          },
+          {
+            src: '/icons/android-chrome-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
           },
           {
             src: '/icons/icon-512x512.png',
             sizes: '512x512',
-            type: 'image/png'
-          }
-        ]
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/apple-touch-icon.png',
+            sizes: '180x180',
+            type: 'image/png',
+            purpose: 'any',
+          },
+        ],
       },
       workbox: {
         // Cache estratégico para diferentes tipos de recursos
@@ -84,8 +101,8 @@ export default defineConfig({
             }
           },
           {
-            // API de treinos - NetworkFirst com fallback
-            urlPattern: /\/api\/training/i,
+            // API de treinos - NetworkFirst com fallback (GET)
+            urlPattern: /\/api\/trainings/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-trainings-cache',
@@ -113,7 +130,9 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         // Pré-cache de rotas principais
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api/]
+        navigateFallbackDenylist: [/^\/api/],
+        // Background Sync: avisa o cliente via postMessage (ver public/sw-outbox.js)
+        importScripts: ['sw-outbox.js']
       },
       devOptions: {
         enabled: true, // Habilitar PWA em desenvolvimento

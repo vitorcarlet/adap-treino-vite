@@ -1,6 +1,8 @@
 import { Avatar } from '@/components/ui/avatar'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import toAssetUrl from '@/utils/toAssetUrl'
+import { useState } from 'react'
 
 interface AthleteCardProps {
   id: number
@@ -13,21 +15,32 @@ interface AthleteCardProps {
 }
 
 export function AthleteCard({ name, photo, age, sports, onClick, className }: AthleteCardProps) {
+  const [pressed, setPressed] = useState(false)
+
   return (
     <Card
       className={cn(
-        'rounded-xl bg-orange-100/30 border-gray-200 dark:border-gray-800',
-        'cursor-pointer hover:bg-orange-100/50 transition-colors',
-        'active:scale-98 transition-transform',
+        'rounded-xl select-none touch-manipulation',
+        /* Contraste claro com a lista (bg-gray-50 / dark:bg-gray-900) */
+        'border border-gray-400 bg-gray-300 shadow-sm dark:border-gray-700 dark:bg-gray-950',
+        'cursor-pointer transition-[background-color,box-shadow,transform] duration-150',
+        'hover:bg-gray-400 dark:hover:bg-gray-900',
+        /* Laranja só neste card, só enquanto pressiona (estado local — não afeta os outros) */
+        pressed &&
+          'z-10 scale-[0.98] bg-orange-300 shadow-md ring-2 ring-orange-500/50 dark:bg-orange-950/70 dark:ring-orange-400/40',
         className
       )}
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
       onClick={onClick}
     >
       <CardContent className="p-6">
         <div className="flex flex-col items-center gap-3">
           {/* Avatar do atleta */}
           <Avatar
-            src={photo || undefined}
+            src={toAssetUrl(photo) || undefined}
             alt={name}
             fallback={name.charAt(0).toUpperCase()}
             className="w-20 h-20 border-3 border-white shadow-md"
@@ -52,9 +65,7 @@ export function AthleteCard({ name, photo, age, sports, onClick, className }: At
 
           {/* Idade */}
           {age !== undefined && (
-            <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-              {age} anos
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">{age} anos</p>
           )}
         </div>
       </CardContent>

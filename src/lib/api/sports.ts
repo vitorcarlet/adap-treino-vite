@@ -1,4 +1,4 @@
-import type { Sport, CreateSportRequest, ApiSuccessResponse } from '@/types/api'
+import type { Sport, CreateSportRequest, UpdateSportRequest, ApiSuccessResponse } from '@/types/api'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3333'
 
@@ -41,8 +41,7 @@ export const sportsApi = {
    * GET /api/sports
    * Lista todos os esportes disponíveis
    */
-  getAll: (token?: string) =>
-    apiClient<ApiSuccessResponse<Sport[]>>('/api/sports', { token }),
+  getAll: (token?: string) => apiClient<ApiSuccessResponse<Sport[]>>('/api/sports', { token }),
 
   /**
    * POST /api/sports
@@ -52,6 +51,27 @@ export const sportsApi = {
     apiClient<Sport>('/api/sports', {
       method: 'POST',
       body: JSON.stringify(data),
+      token,
+    }),
+
+  /**
+   * PUT /api/sports/{id}
+   * Atualiza um esporte existente
+   */
+  update: (id: number, data: UpdateSportRequest, token?: string) =>
+    apiClient<Sport>(`/api/sports/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+      token,
+    }),
+
+  /**
+   * DELETE /api/sports/{id}
+   * Deleta um esporte
+   */
+  delete: (id: number, token?: string) =>
+    apiClient<{ success: boolean }>(`/api/sports/${id}`, {
+      method: 'DELETE',
       token,
     }),
 }

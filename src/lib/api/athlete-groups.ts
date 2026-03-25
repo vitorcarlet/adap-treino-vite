@@ -2,7 +2,6 @@ import type {
   AthleteGroup,
   CreateAthleteGroupRequest,
   UpdateAthleteGroupRequest,
-  ApiSuccessResponse,
 } from '@/types/api'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3333'
@@ -37,6 +36,14 @@ async function apiClient<T>(endpoint: string, options: FetchOptions = {}): Promi
   return response.json()
 }
 
+function extractPayload<T>(payload: T | { data: T }): T {
+  if (payload && typeof payload === 'object' && 'data' in payload) {
+    return payload.data
+  }
+
+  return payload
+}
+
 // ============================================
 // ATHLETE GROUPS API
 // ============================================
@@ -46,37 +53,58 @@ export const athleteGroupsApi = {
    * GET /api/athlete-groups
    * Lista todos os grupos de atletas
    */
-  getAll: (token?: string) =>
-    apiClient<ApiSuccessResponse<AthleteGroup[]>>('/api/athlete-groups', { token }),
+  async getAll(token?: string) {
+    const payload = await apiClient<AthleteGroup[] | { data: AthleteGroup[] }>(
+      '/api/athlete-groups',
+      { token }
+    )
+
+    return extractPayload(payload)
+  },
 
   /**
    * POST /api/athlete-groups
    * Cria um novo grupo de atletas
    */
-  create: (data: CreateAthleteGroupRequest, token?: string) =>
-    apiClient<AthleteGroup>('/api/athlete-groups', {
+  async create(data: CreateAthleteGroupRequest, token?: string) {
+    const payload = await apiClient<AthleteGroup | { data: AthleteGroup }>('/api/athlete-groups', {
       method: 'POST',
       body: JSON.stringify(data),
       token,
-    }),
+    })
+
+    return extractPayload(payload)
+  },
 
   /**
    * GET /api/athlete-groups/{id}
    * Busca um grupo específico por ID
    */
-  getById: (id: number, token?: string) =>
-    apiClient<AthleteGroup>(`/api/athlete-groups/${id}`, { token }),
+  async getById(id: number, token?: string) {
+    const payload = await apiClient<AthleteGroup | { data: AthleteGroup }>(
+      `/api/athlete-groups/${id}`,
+      { token }
+    )
+
+    return extractPayload(payload)
+  },
 
   /**
    * PUT /api/athlete-groups/{id}
    * Atualiza um grupo de atletas
    */
-  update: (id: number, data: UpdateAthleteGroupRequest, token?: string) =>
-    apiClient<AthleteGroup>(`/api/athlete-groups/${id}`, {
+  async update(id: number, data: UpdateAthleteGroupRequest, token?: string) {
+    const payload = await apiClient<AthleteGroup | { data: AthleteGroup }>(
+      `/api/athlete-groups/${id}`,
+      {
       method: 'PUT',
       body: JSON.stringify(data),
       token,
-    }),
+      }
+    )
+
+    return extractPayload(payload)
+  },
 
   /**
    * DELETE /api/athlete-groups/{id}

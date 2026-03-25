@@ -14,4 +14,5 @@ export * from './api/sports'
 export * from './api/training-models'
 export * from './api/athlete-groups'
 export * from './api/trainings'
+export * from './api/admin-reports'
 

@@ -1,11 +1,10 @@
-import { Home, Users, BarChart3, Settings } from 'lucide-react'
+import { Dumbbell, Users, Settings } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
 const navItems = [
-  { path: '/dashboard', icon: Home, label: 'Início' },
+  { path: '/dashboard/trainings', icon: Dumbbell, label: 'Treinos' },
   { path: '/dashboard/athletes', icon: Users, label: 'Atletas' },
-  { path: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
   { path: '/dashboard/settings', icon: Settings, label: 'Config' },
 ]
 
@@ -13,10 +12,11 @@ export function BottomNav() {
   const location = useLocation()
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 pb-safe z-40">
-      <div className="grid grid-cols-4 h-16">
+    <nav className="fixed bottom-0 left-0 right-0 bg-gray-200 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 pb-safe z-40">
+      <div className="grid grid-cols-3 h-16">
         {navItems.map(({ path, icon: Icon, label }) => {
           const isActive = location.pathname === path || 
+            (path === '/dashboard/trainings' && location.pathname === '/dashboard') ||
             (path !== '/dashboard' && location.pathname.startsWith(path))
 
           return (

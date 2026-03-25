@@ -13,8 +13,10 @@ interface FetchOptions extends RequestInit {
 async function apiClient<T>(endpoint: string, options: FetchOptions = {}): Promise<T> {
   const { token, ...fetchOptions } = options
 
+  const isFormData = fetchOptions.body instanceof FormData
+
   const headers = new Headers({
-    'Content-Type': 'application/json',
+    ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...(fetchOptions.headers as Record<string, string>),
   })
 
@@ -72,10 +74,10 @@ export const athletesApi = {
    * POST /api/athletes
    * Cria um novo atleta
    */
-  create: (data: CreateAthleteRequest, token?: string) =>
+  create: (data: CreateAthleteRequest | FormData, token?: string) =>
     apiClient<Athlete>('/api/athletes', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: data instanceof FormData ? data : JSON.stringify(data),
       token,
     }),
 
@@ -83,10 +85,10 @@ export const athletesApi = {
    * PUT /api/athletes/{id}
    * Atualiza um atleta existente
    */
-  update: (id: number, data: UpdateAthleteRequest, token?: string) =>
+  update: (id: number, data: UpdateAthleteRequest | FormData, token?: string) =>
     apiClient<Athlete>(`/api/athletes/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: data instanceof FormData ? data : JSON.stringify(data),
       token,
     }),
 

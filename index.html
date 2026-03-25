@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>adap-treino-vite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="description" content="Gestão de treinos esportivos — funciona no navegador e instalável como app." />
+    <!-- Instalação / PWA no iOS (Safari): ícone e modo standalone ao adicionar à Tela Inicial -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Adap Treino" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Adap Treino</title>
     <script>
       (function() {
         const storageKey = "darkMode";
@@ -31,7 +38,7 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root" class="w-full min-h-screen"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

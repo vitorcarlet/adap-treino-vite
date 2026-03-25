@@ -1,29 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { MainLayout } from '@/components/layout/MainLayout'
-
-// Lazy load pages for better code splitting
-import { lazy } from 'react'
-
-const LoginPage = lazy(() => import('@/routes/auth/Login'))
-const AthletesPage = lazy(() => import('@/routes/dashboard/athletes/AthletesPage'))
-const AthleteDetail = lazy(() => import('@/routes/dashboard/athletes/AthleteDetail'))
-const TrainingsPage = lazy(() => import('@/routes/dashboard/trainings/TrainingsPage'))
-const TrainingDetail = lazy(() => import('@/routes/dashboard/trainings/TrainingDetail'))
-const AnalyticsPage = lazy(() => import('@/routes/dashboard/analytics/AnalyticsPage'))
-const SettingsPage = lazy(() => import('@/routes/dashboard/settings/SettingsPage'))
-
-// Protected Route component
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  // TODO: Implement auth check with better-auth
-  const isAuthenticated = true // Placeholder
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
-  return <>{children}</>
-}
-
+import { DashboardRouteError } from '@/components/routing/DashboardRouteError'
+import ProtectedRoute from './ProtectedRoute'
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -31,7 +9,10 @@ export const router = createBrowserRouter([
   },
   {
     path: '/login',
-    element: <LoginPage />,
+    lazy: () =>
+      import('@/routes/auth/Login').then((module) => ({
+        Component: module.default,
+      })),
   },
   {
     path: '/dashboard',
@@ -40,33 +21,52 @@ export const router = createBrowserRouter([
         <MainLayout />
       </ProtectedRoute>
     ),
+    errorElement: <DashboardRouteError />,
     children: [
       {
         index: true,
-        element: <TrainingsPage />,
+        lazy: () =>
+          import('@/routes/dashboard/trainings/TrainingsPage').then((module) => ({
+            Component: module.default,
+          })),
       },
       {
         path: 'athletes',
         children: [
           {
             index: true,
-            element: <AthletesPage />,
+            lazy: () =>
+              import('@/routes/dashboard/athletes/AthletesPage').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: ':id',
-            element: <AthleteDetail />,
+            lazy: () =>
+              import('@/routes/dashboard/athletes/AthleteDetail').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: ':id/edit',
-            element: <div>Edit Athlete (TODO)</div>,
+            lazy: () =>
+              import('@/routes/dashboard/athletes/AthleteEdit').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: ':id/goals',
-            element: <div>Athlete Goals (TODO)</div>,
+            lazy: () =>
+              import('@/routes/dashboard/athletes/AthleteGoals').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: 'new',
-            element: <div>New Athlete (TODO)</div>,
+            lazy: () =>
+              import('@/routes/dashboard/athletes/AthleteNew').then((module) => ({
+                Component: module.default,
+              })),
           },
         ],
       },
@@ -75,19 +75,38 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <TrainingsPage />,
+            lazy: () =>
+              import('@/routes/dashboard/trainings/TrainingsPage').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: ':id',
-            element: <TrainingDetail />,
+            lazy: () =>
+              import('@/routes/dashboard/trainings/TrainingDetail').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: ':id/active',
-            element: <div>Active Training (TODO)</div>,
+            lazy: () =>
+              import('@/routes/dashboard/trainings/TrainingActive').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: ':id/edit',
-            element: <div>Edit Training (TODO)</div>,
+            lazy: () =>
+              import('@/routes/dashboard/trainings/TrainingEdit').then((module) => ({
+                Component: module.default,
+              })),
+          },
+          {
+            path: 'new',
+            lazy: () =>
+              import('@/routes/dashboard/trainings/NewTraining').then((module) => ({
+                Component: module.default,
+              })),
           },
         ],
       },
@@ -96,7 +115,10 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <AnalyticsPage />,
+            lazy: () =>
+              import('@/routes/dashboard/analytics/AnalyticsPage').then((module) => ({
+                Component: module.default,
+              })),
           },
           {
             path: 'compare',
@@ -106,11 +128,56 @@ export const router = createBrowserRouter([
       },
       {
         path: 'models',
-        element: <div>Training Models (TODO)</div>,
+        element: <Navigate to="/dashboard/settings/models" replace />,
       },
       {
         path: 'settings',
-        element: <SettingsPage />,
+        lazy: () =>
+          import('@/routes/dashboard/settings/SettingsPage').then((module) => ({
+            Component: module.default,
+          })),
+      },
+      {
+        path: 'settings/models',
+        lazy: () =>
+          import('@/routes/dashboard/settings/TrainingModelsEditor').then((module) => ({
+            Component: module.default,
+          })),
+      },
+      {
+        path: 'settings/models/new',
+        lazy: () =>
+          import('@/routes/dashboard/settings/TrainingModelsEditor').then((module) => ({
+            Component: module.default,
+          })),
+      },
+      {
+        path: 'settings/models/:id',
+        lazy: () =>
+          import('@/routes/dashboard/settings/TrainingModelsEditor').then((module) => ({
+            Component: module.default,
+          })),
+      },
+      {
+        path: 'settings/sports',
+        lazy: () =>
+          import('@/routes/dashboard/settings/ManageSportsPage').then((module) => ({
+            Component: module.default,
+          })),
+      },
+      {
+        path: 'settings/athlete-groups',
+        lazy: () =>
+          import('@/routes/dashboard/settings/ManageAthleteGroupsPage').then((module) => ({
+            Component: module.default,
+          })),
+      },
+      {
+        path: 'settings/reports',
+        lazy: () =>
+          import('@/routes/dashboard/settings/AdminReportsPage').then((module) => ({
+            Component: module.default,
+          })),
       },
     ],
   },

@@ -24,10 +24,24 @@ export function DialogTrigger({ children, className, ...props }: React.Component
   )
 }
 
-export function DialogContent({ children, className }: { children: React.ReactNode; className?: string }) {
+export function DialogContent({
+  children,
+  className,
+  backdropClassName,
+}: {
+  children: React.ReactNode
+  className?: string
+  /** Ex.: z-[60] quando o dialog abre sobre outro overlay (z-50) */
+  backdropClassName?: string
+}) {
   return (
     <BaseUIDialog.Portal>
-      <BaseUIDialog.Backdrop className="fixed inset-0 bg-black/50 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+      <BaseUIDialog.Backdrop
+        className={cn(
+          'fixed inset-0 bg-black/50 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+          backdropClassName
+        )}
+      />
       <BaseUIDialog.Popup
         className={cn(
           'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
